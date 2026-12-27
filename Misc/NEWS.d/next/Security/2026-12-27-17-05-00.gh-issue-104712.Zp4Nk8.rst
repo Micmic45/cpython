@@ -1,0 +1,5 @@
+:class:`http.server.SimpleHTTPRequestHandler` now ignores request path
+components that are reserved by the operating system. On Windows such a
+component does not name the file it looks like: ``name:stream`` selects an
+NTFS alternate data stream, a trailing dot or space is stripped, and names
+such as ``nul`` are devices.

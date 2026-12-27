@@ -952,9 +952,17 @@ class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
         words = path.split('/')
         words = filter(None, words)
         path = self.directory
+        # os.path.isreserved() exists on Windows only.
+        isreserved = getattr(os.path, 'isreserved', None)
         for word in words:
             if os.path.dirname(word) or word in (os.curdir, os.pardir):
                 # Ignore components that are not a simple file/directory name
+                continue
+            if isreserved is not None and isreserved(word):
+                # Ignore components that do not name the file they look like:
+                # on Windows "name:stream" selects an alternate data stream,
+                # a trailing dot or space is stripped, and names such as
+                # "nul" are devices
                 continue
             path = os.path.join(path, word)
         if trailing_slash:

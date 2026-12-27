@@ -1420,6 +1420,19 @@ class SimpleHTTPRequestHandlerTestCase(unittest.TestCase):
             path = path.replace(ntpath.sep, os.sep)
             self.assertEqual(path, self.translated_3)
 
+    def test_windows_reserved_name(self):
+        reserved = ['filename:stream', 'filename::$DATA', 'nul', 'con.txt',
+                    'filename.', 'filename%20']
+        with support.swap_attr(server.os, 'path', ntpath):
+            for word in reserved:
+                with self.subTest(word=word):
+                    path = self.handler_2.translate_path('/' + word)
+                    self.assertEqual(path, 'foo')
+
+                    path = self.handler_2.translate_path('/%s/filename' % word)
+                    path = path.replace(ntpath.sep, os.sep)
+                    self.assertEqual(path, self.translated_2)
+
 
 class MiscTestCase(unittest.TestCase):
     def test_all(self):
